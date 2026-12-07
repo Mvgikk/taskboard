@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskBoard.Api.DTOs.Projects;
-using TaskBoard.Api.Exceptions;
 using TaskBoard.Api.Services;
 
 namespace TaskBoard.Api.Controllers;
@@ -29,11 +28,6 @@ public class ProjectsController : ControllerBase
     {
         var project = await _projectService.GetByIdAsync(id);
 
-        if (project is null)
-        {
-            return NotFound();
-        }
-
         return Ok(project);
     }
 
@@ -41,20 +35,13 @@ public class ProjectsController : ControllerBase
     public async Task<ActionResult<ProjectDto>> Create(
         CreateProjectDto dto)
     {
-        try
-        {
-            var project = await _projectService.CreateAsync(dto);
+        var project = await _projectService.CreateAsync(dto);
 
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = project.Id },
-                project
-            );
-        }
-        catch (ConflictException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = project.Id },
+            project
+        );
     }
 
     [HttpPut("{id:int}")]
@@ -62,33 +49,15 @@ public class ProjectsController : ControllerBase
         int id,
         UpdateProjectDto dto)
     {
-        try
-        {
-            var project = await _projectService
-                .UpdateAsync(id, dto);
+        var project = await _projectService.UpdateAsync(id, dto);
 
-            if (project is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(project);
-        }
-        catch (ConflictException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        return Ok(project);
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _projectService.DeleteAsync(id);
-
-        if (!deleted)
-        {
-            return NotFound();
-        }
+        await _projectService.DeleteAsync(id);
 
         return NoContent();
     }

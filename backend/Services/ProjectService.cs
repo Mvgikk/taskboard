@@ -41,14 +41,20 @@ public class ProjectService
             .ToListAsync();
     }
 
-    public async Task<ProjectDto?> GetByIdAsync(int id)
+    private async Task<Project> FindProjectAsync(int id)
     {
-        var project = await _context.Projects
-            .FirstOrDefaultAsync(p => p.Id == id);
+        var project = await _context.Projects.FindAsync(id);
 
-        return project is null
-            ? null
-            : MapToDto(project);
+        return project ?? throw new NotFoundException(
+            $"Project with ID {id} was not found."
+        );
+    }
+
+    public async Task<ProjectDto> GetByIdAsync(int id)
+    {
+        var project = await FindProjectAsync(id);
+
+        return MapToDto(project);
     }
 
     public async Task<ProjectDto> CreateAsync(
@@ -103,17 +109,11 @@ public class ProjectService
         return MapToDto(project);
     }
 
-    public async Task<ProjectDto?> UpdateAsync(
+    public async Task<ProjectDto> UpdateAsync(
         int id,
         UpdateProjectDto dto)
     {
-        var project = await _context.Projects
-            .FindAsync(id);
-
-        if (project is null)
-        {
-            return null;
-        }
+        var project = await FindProjectAsync(id);
 
         var key = dto.Key.Trim().ToUpperInvariant();
 
@@ -136,20 +136,12 @@ public class ProjectService
         return MapToDto(project);
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task DeleteAsync(int id)
     {
-        var project = await _context.Projects
-            .FindAsync(id);
-
-        if (project is null)
-        {
-            return false;
-        }
+        var project = await FindProjectAsync(id);
 
         _context.Projects.Remove(project);
 
         await _context.SaveChangesAsync();
-
-        return true;
     }
 }
