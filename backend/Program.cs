@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using TaskBoard.Api.Data;
 using Scalar.AspNetCore;
 using TaskBoard.Api.Services;
+using TaskBoard.Api.Exceptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,7 +40,11 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddScoped<ProjectService>();
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -48,6 +53,8 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 
 }
+
+app.UseExceptionHandler();
 
 app.UseCors("AngularClient");
 
