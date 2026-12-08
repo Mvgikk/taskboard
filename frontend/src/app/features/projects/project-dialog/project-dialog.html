@@ -1,1 +1,94 @@
-<p>project-dialog works!</p>
+<h2 mat-dialog-title>
+  {{ isEditMode ? 'Edit project' : 'Create project' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+
+  <mat-dialog-content class="dialog-content">
+
+    <p class="description">
+      Enter the project details below.
+    </p>
+
+    @if (error()) {
+      <div class="error-message" role="alert">
+        {{ error() }}
+      </div>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Project name</mat-label>
+
+      <input
+        matInput
+        formControlName="name"
+        placeholder="My project"
+      />
+
+      <mat-error>
+        Enter a project name up to 100 characters.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Project key</mat-label>
+
+      <input
+        matInput
+        formControlName="key"
+        placeholder="MP"
+        class="project-key"
+      />
+
+      <mat-hint>
+        Short identifier, e.g. TB or HOME.
+      </mat-hint>
+
+      <mat-error>
+        Enter a valid key up to 10 characters.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+
+      <textarea
+        matInput
+        formControlName="description"
+        rows="4"
+        placeholder="Describe your project..."
+      ></textarea>
+
+      <mat-error>
+        Description cannot exceed 1000 characters.
+      </mat-error>
+    </mat-form-field>
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+
+    <button
+      mat-button
+      type="button"
+      mat-dialog-close
+      [disabled]="saving()"
+    >
+      Cancel
+    </button>
+
+    <button
+      mat-flat-button
+      type="submit"
+      [disabled]="form.invalid || saving()"
+    >
+      @if (saving()) {
+        Saving...
+      } @else {
+        {{ isEditMode ? 'Save changes' : 'Create project' }}
+      }
+    </button>
+
+  </mat-dialog-actions>
+
+</form>
