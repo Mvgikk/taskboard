@@ -1,0 +1,61 @@
+<div class="page-header">
+  <div>
+    <h1>Projects</h1>
+    <p>Manage your projects and Kanban boards.</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="loading">
+    <mat-spinner diameter="40" />
+  </div>
+} @else if (error()) {
+  <div class="error">
+    <p>{{ error() }}</p>
+
+    <button mat-stroked-button (click)="loadProjects()">
+      Try again
+    </button>
+  </div>
+} @else {
+  <div class="projects-grid">
+
+    @for (project of projects(); track project.id) {
+      <mat-card class="project-card" appearance="outlined">
+
+        <mat-card-header>
+          <div mat-card-avatar class="project-avatar">
+            {{ project.key }}
+          </div>
+
+          <mat-card-title>
+            {{ project.name }}
+          </mat-card-title>
+
+          <mat-card-subtitle>
+            {{ project.key }}
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p>
+            {{ project.description || 'No description' }}
+          </p>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <a
+            mat-button
+            [routerLink]="['/projects', project.id, 'board']"
+          >
+            Open board
+          </a>
+        </mat-card-actions>
+
+      </mat-card>
+    } @empty {
+      <p>No projects found.</p>
+    }
+
+  </div>
+}
