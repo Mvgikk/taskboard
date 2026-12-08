@@ -40,6 +40,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<BoardStatusService>();
+builder.Services.AddScoped<TaskService>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
