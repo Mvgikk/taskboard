@@ -3,13 +3,21 @@
     <h1>Projects</h1>
     <p>Manage your projects and Kanban boards.</p>
   </div>
+
+  <button mat-flat-button (click)="openCreateDialog()">
+    <mat-icon>add</mat-icon>
+    Create project
+  </button>
 </div>
 
 @if (loading()) {
+
   <div class="loading">
     <mat-spinner diameter="40" />
   </div>
+
 } @else if (error()) {
+
   <div class="error">
     <p>{{ error() }}</p>
 
@@ -17,13 +25,17 @@
       Try again
     </button>
   </div>
+
 } @else {
+
   <div class="projects-grid">
 
     @for (project of projects(); track project.id) {
+
       <mat-card class="project-card" appearance="outlined">
 
         <mat-card-header>
+
           <div mat-card-avatar class="project-avatar">
             {{ project.key }}
           </div>
@@ -35,6 +47,36 @@
           <mat-card-subtitle>
             {{ project.key }}
           </mat-card-subtitle>
+
+          <button
+            mat-icon-button
+            class="project-menu"
+            [matMenuTriggerFor]="projectMenu"
+            aria-label="Project actions"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+
+          <mat-menu #projectMenu="matMenu">
+
+            <button
+              mat-menu-item
+              (click)="openEditDialog(project)"
+            >
+              <mat-icon>edit</mat-icon>
+              <span>Edit project</span>
+            </button>
+
+            <button
+              mat-menu-item
+              (click)="deleteProject(project)"
+            >
+              <mat-icon>delete</mat-icon>
+              <span>Delete project</span>
+            </button>
+
+          </mat-menu>
+
         </mat-card-header>
 
         <mat-card-content>
@@ -49,12 +91,29 @@
             [routerLink]="['/projects', project.id, 'board']"
           >
             Open board
+            <mat-icon>arrow_forward</mat-icon>
           </a>
         </mat-card-actions>
 
       </mat-card>
+
     } @empty {
-      <p>No projects found.</p>
+
+      <div class="empty-state">
+        <mat-icon>folder_open</mat-icon>
+
+        <h2>No projects yet</h2>
+
+        <p>Create your first project to get started.</p>
+
+        <button
+          mat-flat-button
+          (click)="openCreateDialog()"
+        >
+          Create project
+        </button>
+      </div>
+
     }
 
   </div>
