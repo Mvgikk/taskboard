@@ -5,22 +5,51 @@
     [style.background-color]="column().color"
   ></div>
 
-  <header class="column-header">
+<header class="column-header">
 
-    <span
-      class="status-dot"
-      [style.background-color]="column().color"
-    ></span>
+  <span
+    class="status-dot"
+    [style.background-color]="column().color"
+  ></span>
 
-    <h2 class="column-name">
-      {{ column().name }}
-    </h2>
+  <h2 class="column-name">
+    {{ column().name }}
+  </h2>
 
-    <span class="task-count">
-      {{ column().tasks.length }}
-    </span>
+  <span class="task-count">
+    {{ column().tasks.length }}
+  </span>
 
-  </header>
+  <button
+    mat-icon-button
+    class="column-menu-button"
+    [matMenuTriggerFor]="statusMenu"
+    aria-label="Status actions"
+  >
+    <mat-icon>more_vert</mat-icon>
+  </button>
+
+  <mat-menu #statusMenu="matMenu">
+
+    <button
+      mat-menu-item
+      (click)="editStatus.emit(column())"
+    >
+      <mat-icon>edit</mat-icon>
+      <span>Edit status</span>
+    </button>
+
+    <button
+      mat-menu-item
+      (click)="deleteStatus.emit(column())"
+    >
+      <mat-icon>delete</mat-icon>
+      <span>Delete status</span>
+    </button>
+
+  </mat-menu>
+
+</header>
 
   <div class="column-tasks">
 
