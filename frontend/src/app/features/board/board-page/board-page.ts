@@ -344,75 +344,75 @@ export class BoardPage implements OnInit {
 
   deleteStatus(status: BoardColumnModel): void {
 
-  const board = this.board();
+    const board = this.board();
 
-  if (!board) {
-    return;
-  }
-
-  if (status.tasks.length > 0) {
-    this.showNotification(
-      'Move all tasks to another status before deleting this status.'
-    );
-
-    return;
-  }
-
-  if (board.columns.length <= 1) {
-    this.showNotification(
-      'A project must have at least one status.'
-    );
-
-    return;
-  }
-
-  const projectId = board.project.id;
-
-  const dialogRef = this.dialog.open<
-    ConfirmDialog,
-    ConfirmDialogData,
-    boolean
-  >(ConfirmDialog, {
-    width: '460px',
-    data: {
-      title: 'Delete status',
-      message:
-        `Are you sure you want to delete "${status.name}"? ` +
-        'This action cannot be undone.',
-      confirmText: 'Delete status'
+    if (!board) {
+      return;
     }
-  });
 
-  dialogRef.afterClosed()
-    .pipe(takeUntilDestroyed(this.destroyRef))
-    .subscribe(confirmed => {
+    if (status.tasks.length > 0) {
+      this.showNotification(
+        'Move all tasks to another status before deleting this status.'
+      );
 
-      if (!confirmed) {
-        return;
+      return;
+    }
+
+    if (board.columns.length <= 1) {
+      this.showNotification(
+        'A project must have at least one status.'
+      );
+
+      return;
+    }
+
+    const projectId = board.project.id;
+
+    const dialogRef = this.dialog.open<
+      ConfirmDialog,
+      ConfirmDialogData,
+      boolean
+    >(ConfirmDialog, {
+      width: '460px',
+      data: {
+        title: 'Delete status',
+        message:
+          `Are you sure you want to delete "${status.name}"? ` +
+          'This action cannot be undone.',
+        confirmText: 'Delete status'
       }
-
-      this.statusService.delete(projectId, status.id)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: () => {
-
-            if (this.projectId() === projectId) {
-              this.loadBoard();
-            }
-
-            this.showNotification(
-              'Status deleted successfully.'
-            );
-          },
-
-          error: (error: HttpErrorResponse) => {
-            this.showNotification(
-              error.error?.detail ??
-              error.error?.message ??
-              'Failed to delete status.'
-            );
-          }
-        });
     });
-}
+
+    dialogRef.afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(confirmed => {
+
+        if (!confirmed) {
+          return;
+        }
+
+        this.statusService.delete(projectId, status.id)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+
+              if (this.projectId() === projectId) {
+                this.loadBoard();
+              }
+
+              this.showNotification(
+                'Status deleted successfully.'
+              );
+            },
+
+            error: (error: HttpErrorResponse) => {
+              this.showNotification(
+                error.error?.detail ??
+                error.error?.message ??
+                'Failed to delete status.'
+              );
+            }
+          });
+      });
+  }
 }
