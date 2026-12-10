@@ -64,3 +64,18 @@
   border: 1px dashed #cbd5e1;
   border-radius: 8px;
 }
+
+.column-footer {
+  padding: 4px 12px 12px;
+}
+
+.add-task-button {
+  width: 100%;
+  justify-content: flex-start;
+  color: #64748b;
+
+  &:hover {
+    background: #e2e8f0;
+    color: #334155;
+  }
+}

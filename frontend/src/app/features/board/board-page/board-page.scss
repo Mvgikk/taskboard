@@ -119,6 +119,13 @@
   }
 }
 
+.board-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @media (max-width: 600px) {
   .board-header {
     align-items: flex-start;

@@ -58,10 +58,23 @@
 
       </div>
 
-      <button mat-stroked-button (click)="loadBoard()">
-        <mat-icon>refresh</mat-icon>
-        Refresh
-      </button>
+        <div class="board-actions">
+
+        <button mat-stroked-button (click)="loadBoard()">
+            <mat-icon>refresh</mat-icon>
+            Refresh
+        </button>
+
+        <button
+            mat-flat-button
+            (click)="openCreateTaskDialog()"
+            [disabled]="currentBoard.columns.length === 0"
+        >
+            <mat-icon>add</mat-icon>
+            Create task
+        </button>
+
+        </div>
 
     </header>
 
@@ -85,21 +98,24 @@
 
     <div class="kanban-board">
 
-      @for (
+    @for (
         column of currentBoard.columns;
         track column.id
-      ) {
+    ) {
 
         <app-board-column
-          [column]="column"
-          [projectKey]="currentBoard.project.key"
+        [column]="column"
+        [projectKey]="currentBoard.project.key"
+        (createTask)="openCreateTaskDialog($event)"
+        (editTask)="openEditTaskDialog($event)"
+        (deleteTask)="deleteTask($event)"
         />
 
-      } @empty {
+    } @empty {
 
         <p>No statuses configured for this project.</p>
 
-      }
+    }
 
     </div>
 

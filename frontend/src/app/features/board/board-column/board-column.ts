@@ -1,14 +1,21 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 import { BoardColumn as BoardColumnModel }
   from '../../../core/models/board.model';
+
+import { TaskItem } from '../../../core/models/task.model';
 
 import { TaskCard } from '../task-card/task-card';
 
 @Component({
   selector: 'app-board-column',
   imports: [
-    TaskCard
+    TaskCard,
+    MatButtonModule,
+    MatIconModule
   ],
   templateUrl: './board-column.html',
   styleUrl: './board-column.scss'
@@ -19,4 +26,9 @@ export class BoardColumn {
 
   readonly projectKey = input.required<string>();
 
+  readonly createTask = output<number>();
+
+  readonly editTask = output<TaskItem>();
+
+  readonly deleteTask = output<TaskItem>();
 }

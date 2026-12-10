@@ -1,45 +1,60 @@
 <article class="task-card">
 
-  <div class="task-header">
-    <span class="task-key">
-      {{ taskKey() }}
-    </span>
-  </div>
+    <div class="task-header">
+        <h3 class="task-title">
+            <button type="button" class="task-title-button" (click)="editTask.emit(task())">
+                {{ task().title }}
+            </button>
+        </h3>
 
-  <h3 class="task-title">
-    {{ task().title }}
-  </h3>
+        <span class="task-key">
+            {{ taskKey() }}
+        </span>
 
-  @if (task().description) {
-    <p class="task-description">
-      {{ task().description }}
-    </p>
-  }
+        <button mat-icon-button class="task-menu-button" [matMenuTriggerFor]="taskMenu" aria-label="Task actions">
+            <mat-icon>more_vert</mat-icon>
+        </button>
 
-  <div class="task-footer">
+        <mat-menu #taskMenu="matMenu">
 
-    <div class="priority" [class]="priorityClass()">
+            <button mat-menu-item (click)="editTask.emit(task())">
+                <mat-icon>edit</mat-icon>
+                <span>Edit task</span>
+            </button>
 
-      <mat-icon>
-        {{ priorityIcon() }}
-      </mat-icon>
+            <button mat-menu-item (click)="deleteTask.emit(task())">
+                <mat-icon>delete</mat-icon>
+                <span>Delete task</span>
+            </button>
 
-      <span>{{ task().priority }}</span>
+        </mat-menu>
 
     </div>
 
-    @if (task().dueDate) {
-      <div class="due-date">
+    <div class="task-footer">
 
-        <mat-icon>calendar_today</mat-icon>
+        <div class="priority" [class]="priorityClass()">
 
-        <span>
-          {{ task().dueDate | date:'dd MMM' }}
-        </span>
+            <mat-icon>
+                {{ priorityIcon() }}
+            </mat-icon>
 
-      </div>
-    }
+            <span>{{ task().priority }}</span>
 
-  </div>
+        </div>
+
+        @if (task().dueDate) {
+        <div class="due-date">
+
+            <mat-icon>calendar_today</mat-icon>
+
+            <span>
+                {{ task().dueDate | date:'dd MMM':'UTC' }}
+            </span>
+
+        </div>
+        }
+
+    </div>
 
 </article>

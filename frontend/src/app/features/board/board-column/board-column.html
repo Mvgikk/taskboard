@@ -29,6 +29,8 @@
       <app-task-card
         [task]="task"
         [projectKey]="projectKey()"
+        (editTask)="editTask.emit($event)"
+        (deleteTask)="deleteTask.emit($event)"
       />
 
     } @empty {
@@ -38,6 +40,19 @@
       </div>
 
     }
+
+  </div>
+
+  <div class="column-footer">
+
+    <button
+      mat-button
+      class="add-task-button"
+      (click)="createTask.emit(column().id)"
+    >
+      <mat-icon>add</mat-icon>
+      Add task
+    </button>
 
   </div>
 

@@ -97,3 +97,30 @@
 .due-date {
   color: #64748b;
 }
+
+.task-menu-button {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  color: #64748b;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.task-title-button {
+  border: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: #4f46e5;
+  }
+}

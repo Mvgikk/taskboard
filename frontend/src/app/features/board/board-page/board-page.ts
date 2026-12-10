@@ -37,6 +37,34 @@ import { KanbanBoard }
 
 import { BoardColumn } from '../board-column/board-column';
 
+import { HttpErrorResponse } from '@angular/common/http';
+
+import {
+  MatDialog,
+  MatDialogModule
+} from '@angular/material/dialog';
+
+import {
+  MatSnackBar,
+  MatSnackBarModule
+} from '@angular/material/snack-bar';
+
+import { TaskService }
+  from '../../../core/services/task.service';
+
+import { TaskItem }
+  from '../../../core/models/task.model';
+
+import {
+  TaskDialog,
+  TaskDialogData
+} from '../task-dialog/task-dialog';
+
+import {
+  ConfirmDialog,
+  ConfirmDialogData
+} from '../../../shared/components/confirm-dialog/confirm-dialog';
+
 @Component({
   selector: 'app-board-page',
   imports: [
@@ -44,12 +72,18 @@ import { BoardColumn } from '../board-column/board-column';
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    BoardColumn
+    BoardColumn,
+    MatDialogModule,
+    MatSnackBarModule
   ],
   templateUrl: './board-page.html',
   styleUrl: './board-page.scss'
 })
 export class BoardPage implements OnInit {
+
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly taskService = inject(TaskService);
 
   private readonly route = inject(ActivatedRoute);
   private readonly boardService = inject(BoardService);
@@ -118,5 +152,126 @@ export class BoardPage implements OnInit {
 
   loadBoard(): void {
     this.refresh$.next();
+  }
+
+  openCreateTaskDialog(statusId?: number): void {
+    this.openTaskDialog(undefined, statusId);
+  }
+
+  openEditTaskDialog(task: TaskItem): void {
+  this.openTaskDialog(task);
+}
+
+  private openTaskDialog(
+    task?: TaskItem,
+    statusId?: number
+  ): void {
+
+    const board = this.board();
+
+    if (!board) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open<
+      TaskDialog,
+      TaskDialogData,
+      TaskItem
+    >(TaskDialog, {
+      width: '560px',
+      maxWidth: '95vw',
+
+      data: {
+        projectId: board.project.id,
+        columns: board.columns,
+        defaultStatusId: statusId,
+        task: task
+      }
+    });
+
+    dialogRef.afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(result => {
+
+        if (!result) {
+          return;
+        }
+
+        if (this.projectId() === board.project.id) {
+          this.loadBoard();
+        }
+
+        this.showNotification(
+          task
+            ? 'Task updated successfully.'
+            : 'Task created successfully.'
+        );
+      });
+  }
+
+  deleteTask(task: TaskItem): void {
+
+    const board = this.board();
+
+    if (!board) {
+      return;
+    }
+
+    const projectId = board.project.id;
+
+    const dialogRef = this.dialog.open<
+      ConfirmDialog,
+      ConfirmDialogData,
+      boolean
+    >(ConfirmDialog, {
+      width: '460px',
+      data: {
+        title: 'Delete task',
+        message:
+          `Are you sure you want to delete "${task.title}"? ` +
+          'This action cannot be undone.',
+        confirmText: 'Delete task'
+      }
+    });
+
+    dialogRef.afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(confirmed => {
+
+        if (!confirmed) {
+          return;
+        }
+
+        this.taskService.delete(projectId, task.id)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+
+              if (this.projectId() === projectId) {
+                this.loadBoard();
+              }
+
+              this.showNotification(
+                'Task deleted successfully.'
+              );
+            },
+
+            error: (error: HttpErrorResponse) => {
+              this.showNotification(
+                error.error?.detail ??
+                error.error?.message ??
+                'Failed to delete task.'
+              );
+            }
+          });
+      });
+  }
+
+  private showNotification(message: string): void {
+    this.snackBar.open(message, 'Close', {
+      duration: 3000,
+      horizontalPosition: 'end',
+      verticalPosition: 'bottom'
+    });
   }
 }
