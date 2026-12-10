@@ -79,3 +79,22 @@
     color: #334155;
   }
 }
+
+.column-name {
+  min-width: 0;
+}
+
+.column-menu-button {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  color: #64748b;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}

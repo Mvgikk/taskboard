@@ -8,116 +8,114 @@
     </a>
 
     @if (board(); as currentBoard) {
-      <span>/</span>
-      <span>{{ currentBoard.project.name }}</span>
+    <span>/</span>
+    <span>{{ currentBoard.project.name }}</span>
     }
 
   </div>
 
   @if (loading()) {
 
-    <div class="loading">
-      <mat-spinner diameter="40" />
-    </div>
+  <div class="loading">
+    <mat-spinner diameter="40" />
+  </div>
 
   } @else if (error()) {
 
-    <div class="error-state">
+  <div class="error-state">
 
-      <mat-icon>error_outline</mat-icon>
+    <mat-icon>error_outline</mat-icon>
 
-      <h2>Unable to load board</h2>
+    <h2>Unable to load board</h2>
 
-      <p>{{ error() }}</p>
+    <p>{{ error() }}</p>
+
+    <button mat-stroked-button (click)="loadBoard()">
+      Try again
+    </button>
+
+  </div>
+
+  } @else if (board(); as currentBoard) {
+
+  <header class="board-header">
+
+    <div class="project-info">
+
+      <div class="project-heading">
+
+        <div class="project-avatar">
+          {{ currentBoard.project.key }}
+        </div>
+
+        <h1>{{ currentBoard.project.name }}</h1>
+
+      </div>
+
+      @if (currentBoard.project.description) {
+      <p>{{ currentBoard.project.description }}</p>
+      }
+
+    </div>
+
+    <div class="board-actions">
 
       <button mat-stroked-button (click)="loadBoard()">
-        Try again
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+
+      <button mat-stroked-button (click)="openCreateStatusDialog()">
+        <mat-icon>view_column</mat-icon>
+        Add status
+      </button>
+
+      <button mat-flat-button (click)="openCreateTaskDialog()" [disabled]="currentBoard.columns.length === 0">
+        <mat-icon>add</mat-icon>
+        Create task
       </button>
 
     </div>
 
-  } @else if (board(); as currentBoard) {
+  </header>
 
-    <header class="board-header">
+  <div class="board-toolbar">
 
-      <div class="project-info">
+    <div class="board-stats">
 
-        <div class="project-heading">
+      <span>
+        {{ currentBoard.columns.length }} statuses
+      </span>
 
-          <div class="project-avatar">
-            {{ currentBoard.project.key }}
-          </div>
+      <span class="separator">•</span>
 
-          <h1>{{ currentBoard.project.name }}</h1>
-
-        </div>
-
-        @if (currentBoard.project.description) {
-          <p>{{ currentBoard.project.description }}</p>
-        }
-
-      </div>
-
-        <div class="board-actions">
-
-        <button mat-stroked-button (click)="loadBoard()">
-            <mat-icon>refresh</mat-icon>
-            Refresh
-        </button>
-
-        <button
-            mat-flat-button
-            (click)="openCreateTaskDialog()"
-            [disabled]="currentBoard.columns.length === 0"
-        >
-            <mat-icon>add</mat-icon>
-            Create task
-        </button>
-
-        </div>
-
-    </header>
-
-    <div class="board-toolbar">
-
-      <div class="board-stats">
-
-        <span>
-          {{ currentBoard.columns.length }} statuses
-        </span>
-
-        <span class="separator">•</span>
-
-        <span>
-          {{ totalTasks() }} tasks
-        </span>
-
-      </div>
+      <span>
+        {{ totalTasks() }} tasks
+      </span>
 
     </div>
 
-    <div class="kanban-board">
+  </div>
+
+  <div class="kanban-board">
 
     @for (
-        column of currentBoard.columns;
-        track column.id
+    column of currentBoard.columns;
+    track column.id
     ) {
 
-        <app-board-column
-        [column]="column"
-        [projectKey]="currentBoard.project.key"
-        (createTask)="openCreateTaskDialog($event)"
-        (editTask)="openEditTaskDialog($event)"
-        (deleteTask)="deleteTask($event)"
-        />
+    <app-board-column [column]="column" [projectKey]="currentBoard.project.key"
+      (createTask)="openCreateTaskDialog($event)" (editTask)="openEditTaskDialog($event)"
+      (deleteTask)="deleteTask($event)" (editStatus)="openEditStatusDialog($event)"
+      (deleteStatus)="deleteStatus($event)" />
 
     } @empty {
 
-        <p>No statuses configured for this project.</p>
+    <p>No statuses configured for this project.</p>
 
     }
 
-    </div>
+  </div>
 
   }
 

@@ -2,6 +2,7 @@ import { Component, input, output } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 
 import { BoardColumn as BoardColumnModel }
   from '../../../core/models/board.model';
@@ -15,7 +16,8 @@ import { TaskCard } from '../task-card/task-card';
   imports: [
     TaskCard,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
+    MatMenuModule
   ],
   templateUrl: './board-column.html',
   styleUrl: './board-column.scss'
@@ -31,4 +33,8 @@ export class BoardColumn {
   readonly editTask = output<TaskItem>();
 
   readonly deleteTask = output<TaskItem>();
+
+  readonly editStatus = output<BoardColumnModel>();
+
+  readonly deleteStatus = output<BoardColumnModel>();
 }

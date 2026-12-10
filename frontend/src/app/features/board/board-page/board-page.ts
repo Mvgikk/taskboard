@@ -65,6 +65,23 @@ import {
   ConfirmDialogData
 } from '../../../shared/components/confirm-dialog/confirm-dialog';
 
+import {
+  BoardColumn as BoardColumnModel
+} from '../../../core/models/board.model';
+
+import {
+  BoardStatus
+} from '../../../core/models/board-status.model';
+
+import {
+  BoardStatusService
+} from '../../../core/services/board-status.service';
+
+import {
+  StatusDialog,
+  StatusDialogData
+} from '../status-dialog/status-dialog';
+
 @Component({
   selector: 'app-board-page',
   imports: [
@@ -84,6 +101,7 @@ export class BoardPage implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly taskService = inject(TaskService);
+  private readonly statusService = inject(BoardStatusService);
 
   private readonly route = inject(ActivatedRoute);
   private readonly boardService = inject(BoardService);
@@ -159,8 +177,8 @@ export class BoardPage implements OnInit {
   }
 
   openEditTaskDialog(task: TaskItem): void {
-  this.openTaskDialog(task);
-}
+    this.openTaskDialog(task);
+  }
 
   private openTaskDialog(
     task?: TaskItem,
@@ -274,4 +292,127 @@ export class BoardPage implements OnInit {
       verticalPosition: 'bottom'
     });
   }
+
+  openCreateStatusDialog(): void {
+    this.openStatusDialog();
+  }
+
+  openEditStatusDialog(status: BoardColumnModel): void {
+    this.openStatusDialog(status);
+  }
+
+  private openStatusDialog(status?: BoardColumnModel): void {
+
+    const board = this.board();
+
+    if (!board) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open<
+      StatusDialog,
+      StatusDialogData,
+      BoardStatus
+    >(StatusDialog, {
+      width: '480px',
+      maxWidth: '95vw',
+      data: {
+        projectId: board.project.id,
+        status: status
+      }
+    });
+
+    dialogRef.afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(result => {
+
+        if (!result) {
+          return;
+        }
+
+        if (this.projectId() === board.project.id) {
+          this.loadBoard();
+        }
+
+        this.showNotification(
+          status
+            ? 'Status updated successfully.'
+            : 'Status created successfully.'
+        );
+      });
+  }
+
+  deleteStatus(status: BoardColumnModel): void {
+
+  const board = this.board();
+
+  if (!board) {
+    return;
+  }
+
+  if (status.tasks.length > 0) {
+    this.showNotification(
+      'Move all tasks to another status before deleting this status.'
+    );
+
+    return;
+  }
+
+  if (board.columns.length <= 1) {
+    this.showNotification(
+      'A project must have at least one status.'
+    );
+
+    return;
+  }
+
+  const projectId = board.project.id;
+
+  const dialogRef = this.dialog.open<
+    ConfirmDialog,
+    ConfirmDialogData,
+    boolean
+  >(ConfirmDialog, {
+    width: '460px',
+    data: {
+      title: 'Delete status',
+      message:
+        `Are you sure you want to delete "${status.name}"? ` +
+        'This action cannot be undone.',
+      confirmText: 'Delete status'
+    }
+  });
+
+  dialogRef.afterClosed()
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(confirmed => {
+
+      if (!confirmed) {
+        return;
+      }
+
+      this.statusService.delete(projectId, status.id)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: () => {
+
+            if (this.projectId() === projectId) {
+              this.loadBoard();
+            }
+
+            this.showNotification(
+              'Status deleted successfully.'
+            );
+          },
+
+          error: (error: HttpErrorResponse) => {
+            this.showNotification(
+              error.error?.detail ??
+              error.error?.message ??
+              'Failed to delete status.'
+            );
+          }
+        });
+    });
+}
 }
