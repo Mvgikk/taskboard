@@ -1,0 +1,44 @@
+<section class="board-column">
+
+  <div
+    class="column-accent"
+    [style.background-color]="column().color"
+  ></div>
+
+  <header class="column-header">
+
+    <span
+      class="status-dot"
+      [style.background-color]="column().color"
+    ></span>
+
+    <h2 class="column-name">
+      {{ column().name }}
+    </h2>
+
+    <span class="task-count">
+      {{ column().tasks.length }}
+    </span>
+
+  </header>
+
+  <div class="column-tasks">
+
+    @for (task of column().tasks; track task.id) {
+
+      <app-task-card
+        [task]="task"
+        [projectKey]="projectKey()"
+      />
+
+    } @empty {
+
+      <div class="empty-column">
+        No tasks
+      </div>
+
+    }
+
+  </div>
+
+</section>
