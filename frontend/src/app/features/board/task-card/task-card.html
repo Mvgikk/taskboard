@@ -1,0 +1,45 @@
+<article class="task-card">
+
+  <div class="task-header">
+    <span class="task-key">
+      {{ taskKey() }}
+    </span>
+  </div>
+
+  <h3 class="task-title">
+    {{ task().title }}
+  </h3>
+
+  @if (task().description) {
+    <p class="task-description">
+      {{ task().description }}
+    </p>
+  }
+
+  <div class="task-footer">
+
+    <div class="priority" [class]="priorityClass()">
+
+      <mat-icon>
+        {{ priorityIcon() }}
+      </mat-icon>
+
+      <span>{{ task().priority }}</span>
+
+    </div>
+
+    @if (task().dueDate) {
+      <div class="due-date">
+
+        <mat-icon>calendar_today</mat-icon>
+
+        <span>
+          {{ task().dueDate | date:'dd MMM' }}
+        </span>
+
+      </div>
+    }
+
+  </div>
+
+</article>
