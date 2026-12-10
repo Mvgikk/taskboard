@@ -1,1 +1,108 @@
-<p>board-page works!</p>
+<div class="board-page">
+
+  <div class="breadcrumb">
+
+    <a mat-button routerLink="/projects">
+      <mat-icon>arrow_back</mat-icon>
+      Projects
+    </a>
+
+    @if (board(); as currentBoard) {
+      <span>/</span>
+      <span>{{ currentBoard.project.name }}</span>
+    }
+
+  </div>
+
+  @if (loading()) {
+
+    <div class="loading">
+      <mat-spinner diameter="40" />
+    </div>
+
+  } @else if (error()) {
+
+    <div class="error-state">
+
+      <mat-icon>error_outline</mat-icon>
+
+      <h2>Unable to load board</h2>
+
+      <p>{{ error() }}</p>
+
+      <button mat-stroked-button (click)="loadBoard()">
+        Try again
+      </button>
+
+    </div>
+
+  } @else if (board(); as currentBoard) {
+
+    <header class="board-header">
+
+      <div class="project-info">
+
+        <div class="project-heading">
+
+          <div class="project-avatar">
+            {{ currentBoard.project.key }}
+          </div>
+
+          <h1>{{ currentBoard.project.name }}</h1>
+
+        </div>
+
+        @if (currentBoard.project.description) {
+          <p>{{ currentBoard.project.description }}</p>
+        }
+
+      </div>
+
+      <button mat-stroked-button (click)="loadBoard()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+
+    </header>
+
+    <div class="board-toolbar">
+
+      <div class="board-stats">
+
+        <span>
+          {{ currentBoard.columns.length }} statuses
+        </span>
+
+        <span class="separator">•</span>
+
+        <span>
+          {{ totalTasks() }} tasks
+        </span>
+
+      </div>
+
+    </div>
+
+    <div class="kanban-board">
+
+      @for (
+        column of currentBoard.columns;
+        track column.id
+      ) {
+
+        <app-board-column
+          [column]="column"
+          [projectKey]="currentBoard.project.key"
+        />
+
+      } @empty {
+
+        <p>No statuses configured for this project.</p>
+
+      }
+
+    </div>
+
+  }
+
+</div>
